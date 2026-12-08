@@ -747,6 +747,94 @@ void main() {
       expect(BuildTracker.isActive('old2'), isFalse);
     });
   });
+
+  group('NavigationStack - clipBehavior', () {
+    testWidgets('the Navigator clips with Clip.hardEdge by default', (
+      tester,
+    ) async {
+      final path = NavigationPath<TestRoute>.create();
+      final navigatorKey = GlobalKey<NavigatorState>();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NavigationStack<TestRoute>(
+            path: path,
+            resolver: testResolver,
+            navigatorKey: navigatorKey,
+          ),
+        ),
+      );
+      // An empty path builds no Navigator.
+      path.push(TestRoute('home'));
+      await tester.pumpAndSettle();
+
+      expect(navigatorKey.currentState!.widget.clipBehavior, Clip.hardEdge);
+    });
+
+    testWidgets('clipBehavior is passed to the Navigator', (tester) async {
+      final path = NavigationPath<TestRoute>.create();
+      final navigatorKey = GlobalKey<NavigatorState>();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NavigationStack<TestRoute>(
+            path: path,
+            resolver: testResolver,
+            navigatorKey: navigatorKey,
+            clipBehavior: Clip.none,
+          ),
+        ),
+      );
+      path.push(TestRoute('home'));
+      await tester.pumpAndSettle();
+
+      expect(navigatorKey.currentState!.widget.clipBehavior, Clip.none);
+    });
+
+    testWidgets('a new clipBehavior keeps the pages', (tester) async {
+      final path = NavigationPath<TestRoute>.create();
+      final navigatorKey = GlobalKey<NavigatorState>();
+      Widget stack(Clip clip) => MaterialApp(
+        home: NavigationStack<TestRoute>(
+          path: path,
+          resolver: testResolver,
+          navigatorKey: navigatorKey,
+          clipBehavior: clip,
+        ),
+      );
+
+      await tester.pumpWidget(stack(Clip.hardEdge));
+      path.push(TestRoute('home'));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(stack(Clip.none));
+      await tester.pumpAndSettle();
+
+      expect(navigatorKey.currentState!.widget.clipBehavior, Clip.none);
+      expect(BuildTracker.getBuildCount('home'), 1);
+      expect(BuildTracker.isActive('home'), isTrue);
+    });
+
+    testWidgets('NavigationStack.declarative passes clipBehavior on', (
+      tester,
+    ) async {
+      final navigatorKey = GlobalKey<NavigatorState>();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NavigationStack.declarative<TestRoute>(
+            routes: [TestRoute('home')],
+            resolver: testResolver,
+            navigatorKey: navigatorKey,
+            clipBehavior: Clip.none,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(navigatorKey.currentState!.widget.clipBehavior, Clip.none);
+    });
+  });
 }
 
 // Helper widget for testing state preservation

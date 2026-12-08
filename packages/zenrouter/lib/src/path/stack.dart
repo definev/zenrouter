@@ -40,6 +40,7 @@ class NavigationStack<T extends RouteTarget> extends StatefulWidget {
     this.navigatorKey,
     this.parseRouteFromUri,
     this.restorationId,
+    this.clipBehavior = Clip.hardEdge,
   }) : assert(
          restorationId == null ||
              (coordinator != null || parseRouteFromUri != null),
@@ -57,6 +58,7 @@ class NavigationStack<T extends RouteTarget> extends StatefulWidget {
     String? debugLabel,
     String? restorationId,
     T Function(Uri uri)? parseRouteFromUri,
+    Clip clipBehavior = Clip.hardEdge,
   }) {
     return DeclarativeNavigationStack(
       routes: routes,
@@ -65,6 +67,7 @@ class NavigationStack<T extends RouteTarget> extends StatefulWidget {
       resolver: resolver,
       restorationId: restorationId,
       parseRouteFromUri: parseRouteFromUri,
+      clipBehavior: clipBehavior,
     );
   }
 
@@ -89,6 +92,11 @@ class NavigationStack<T extends RouteTarget> extends StatefulWidget {
 
   /// Optional route to push when the stack initializes.
   final T? defaultRoute;
+
+  /// Passed to [Navigator.clipBehavior].
+  ///
+  /// Defaults to [Clip.hardEdge], the default of [Navigator].
+  final Clip clipBehavior;
 
   @override
   State<NavigationStack<T>> createState() => _NavigationStackState<T>();
@@ -293,6 +301,7 @@ class _NavigationStackState<T extends RouteTarget>
         key: widget.navigatorKey,
         pages: _pages,
         observers: _observers,
+        clipBehavior: widget.clipBehavior,
         onDidRemovePage: (page) {},
         restorationScopeId: switch (widget.restorationId) {
           null => null,
@@ -347,6 +356,7 @@ class DeclarativeNavigationStack<T extends RouteTarget> extends StatefulWidget {
     required this.resolver,
     this.restorationId,
     this.parseRouteFromUri,
+    this.clipBehavior = Clip.hardEdge,
   });
 
   /// The list of routes to display.
@@ -365,6 +375,9 @@ class DeclarativeNavigationStack<T extends RouteTarget> extends StatefulWidget {
 
   /// Callback to parse routes from Uri.
   final T Function(Uri uri)? parseRouteFromUri;
+
+  /// Passed to [Navigator.clipBehavior].
+  final Clip clipBehavior;
 
   @override
   // ignore: library_private_types_in_public_api
@@ -410,6 +423,7 @@ class _DeclarativeNavigationStackState<T extends RouteTarget>
       navigatorKey: widget.navigatorKey,
       restorationId: widget.restorationId,
       parseRouteFromUri: widget.parseRouteFromUri,
+      clipBehavior: widget.clipBehavior,
     );
   }
 }
